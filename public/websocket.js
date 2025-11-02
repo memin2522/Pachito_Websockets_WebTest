@@ -1,0 +1,84 @@
+const socket = io("http://localhost:5000", { transports: ["websocket"] });
+
+//Subscriptions to server events
+/*
+Server Events:
+- "session_joined": Emitted when a user successfully joins a session.
+- "question": Emitted when unity submits a question.
+- "answer": Emitted when the IA submit a question.
+- "error": Emitted when an error occurs.
+- "info": Emitted for informational messages.
+*/
+
+function subscribeToServerEvents() {
+
+    socket.on("session_joined", (data) => {
+        console.log("Session Joined:", data);
+    });
+
+    socket.on("question", (data) => {
+        console.log("Question Received:", data);
+    });
+
+    socket.on("answer", (data) => {
+        console.log("Answer Received:", data);
+    });
+
+    socket.on("error", (error) => {
+        console.error("Error:", error);
+    }); 
+
+    socket.on("info", (info) => {
+        console.log("Info:", info);
+    });
+}
+
+//Calls to server
+/*
+Client Events:
+- "join_session": To join a session sending the role 
+- "ask_question": To ask a question to the IA
+- "send_answer": To send an answer from the IA
+- "disconnect": To disconnect from the server
+*/
+
+function joinSession(role) {
+    socket.emit("join_session", role );
+}
+
+function askQuestion(question) {
+    socket.emit("ask_question", question);
+}
+
+function sendAnswer(answer) {
+    socket.emit("send_answer", answer);
+}
+
+function disconnect() {
+    socket.emit("disconnect");
+    socket.close();
+}
+
+//Button Event Listeners
+
+document.getElementById("joinSessionBtn").addEventListener("click", () => {
+    const role = document.getElementById("roleSelect").value;
+    joinSession(role);
+});
+
+document.getElementById("askQuestionBtn").addEventListener("click", () => {
+    const question = document.getElementById("questionInput").value;
+    askQuestion(question);
+});
+
+document.getElementById("sendAnswerBtn").addEventListener("click", () => {
+    const answer = document.getElementById("answerInput").value;
+    sendAnswer(answer);
+});
+
+document.getElementById("disconnectBtn").addEventListener("click", () => {
+    disconnect();
+});
+
+
+subscribeToServerEvents();
