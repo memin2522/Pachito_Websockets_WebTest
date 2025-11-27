@@ -1,4 +1,4 @@
-const socket = io("http://localhost:5000", { transports: ["websocket"] });
+const socket = io("https://pachitoapi.onrender.com", { transports: ["websocket"] });
 
 //Subscriptions to server events
 /*
@@ -8,6 +8,7 @@ Server Events:
 - "answer": Emitted when the IA submit a question.
 - "error": Emitted when an error occurs.
 - "info": Emitted for informational messages.
+- "question_listened": Emitted from the IA when a question is listened from the STT.
 */
 
 function subscribeToServerEvents() {
@@ -30,6 +31,10 @@ function subscribeToServerEvents() {
 
     socket.on("info", (info) => {
         console.log("Info:", info);
+    });
+
+    socket.on("question_listened", (data) => {
+        console.log("Question Listened:", data);
     });
 }
 
@@ -59,6 +64,10 @@ function disconnect() {
     socket.close();
 }
 
+function simulateQuestionListened(question) {
+    socket.emit("question_listened", question);
+}
+
 //Button Event Listeners
 
 document.getElementById("joinSessionBtn").addEventListener("click", () => {
@@ -78,6 +87,11 @@ document.getElementById("sendAnswerBtn").addEventListener("click", () => {
 
 document.getElementById("disconnectBtn").addEventListener("click", () => {
     disconnect();
+});
+
+document.getElementById("listenQuestionBtn").addEventListener("click", () => {
+    const question = document.getElementById("listenInput").value;
+    simulateQuestionListened(question);
 });
 
 
